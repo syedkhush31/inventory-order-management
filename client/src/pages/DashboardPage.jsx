@@ -218,6 +218,11 @@ export default function DashboardPage({ onNavigate }) {
               <ul className="status-list">
                 {ORDER_STATUSES.map((status) => (
                   <li key={status}>
+                    <span
+                      className={`status-list__bar status-list__bar--${STATUS_TONES[status]}`}
+                      style={{ '--share': counts[status] / Math.max(1, ...Object.values(counts)) }}
+                      aria-hidden="true"
+                    />
                     <StatusBadge tone={STATUS_TONES[status]}>{STATUS_LABELS[status]}</StatusBadge>
                     <span className="status-list__count">{counts[status].toLocaleString('en-US')}</span>
                   </li>

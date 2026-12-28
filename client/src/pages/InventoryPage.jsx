@@ -60,7 +60,7 @@ function buildColumns({ onEdit, onAdjust, onHistory, onDeactivate, onReactivate,
             aria-label={`Adjust stock for ${p.sku}`}
             onClick={() => onAdjust(p)}
           >
-            Adjust stock
+            Adjust
           </button>
           <button
             type="button"
@@ -68,7 +68,7 @@ function buildColumns({ onEdit, onAdjust, onHistory, onDeactivate, onReactivate,
             aria-label={`View stock history for ${p.sku}`}
             onClick={() => onHistory(p)}
           >
-            View stock history
+            History
           </button>
           {p.isActive ? (
             <button

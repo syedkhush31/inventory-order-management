@@ -19,6 +19,8 @@ function describeFailure(err) {
     return { formError: 'The server reply was not understood, so your changes may or may not have been saved. Reload the page to check.' };
   }
   if (err instanceof ApiError && err.status === 403) {
+    // A wrong password names the field. The only other 403 is the demo account, whose sign-in details are fixed.
+    if (err.body?.error?.includes('demo account')) return { formError: `${err.body.error}.` };
     return { fieldErrors: { currentPassword: 'That is not your current password.' }, focus: 'currentPassword', clearPassword: true };
   }
   if (err instanceof ApiError && err.status === 409) {

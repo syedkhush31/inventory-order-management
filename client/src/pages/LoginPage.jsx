@@ -4,7 +4,7 @@ import Icon from '../components/Icon.jsx';
 import ShelfIllustration from '../components/ShelfIllustration.jsx';
 import { ApiError, NetworkError } from '../api/client.js';
 import { SessionVerificationError, useAuth } from '../auth/AuthContext.jsx';
-import { APP_NAME, APP_TAGLINE } from '../config/brand.js';
+import { APP_NAME } from '../config/brand.js';
 
 // Turns a technical error into one short message. The 401 message is deliberately generic:
 // it never says whether the email or the password was wrong.
@@ -23,6 +23,9 @@ function messageForError(err) {
   }
   return 'Something went wrong. Please try again.';
 }
+
+// Set only on the public demo site; without them the demo button is not shown.
+const DEMO = { email: import.meta.env.VITE_DEMO_EMAIL, password: import.meta.env.VITE_DEMO_PASSWORD };
 
 export default function LoginPage() {
   const { signIn, notice } = useAuth();
@@ -52,9 +55,13 @@ export default function LoginPage() {
       return;
     }
 
+    await submitSignIn(email.trim(), password);
+  }
+
+  async function submitSignIn(withEmail, withPassword) {
     setSubmitting(true);
     try {
-      await signIn(email.trim(), password);
+      await signIn(withEmail, withPassword);
       // On success the app switches to the dashboard, so nothing else to do here.
     } catch (err) {
       setFormError(messageForError(err));
@@ -75,10 +82,10 @@ export default function LoginPage() {
         </div>
 
         <div className="login__brand-body">
-          <p className="login__brand-tagline">{APP_TAGLINE}</p>
+          <p className="login__brand-tagline">Know what is on every shelf.</p>
           <p className="login__brand-description">
-            Product catalogue and stock control for warehouse supervisors, inventory controllers and order-processing
-            teams.
+            Products, customers and orders in one place. Stock is deducted when an order is confirmed, and every change is
+            recorded.
           </p>
         </div>
 
@@ -131,7 +138,21 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="login__footer">Access is limited to authorised administrators.</p>
+          {DEMO.email ? (
+            <div className="login__demo">
+              <p>Just looking? Open a sample warehouse with products, customers and orders.</p>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                disabled={submitting}
+                onClick={() => submitSignIn(DEMO.email, DEMO.password)}
+              >
+                Open the demo warehouse
+              </button>
+            </div>
+          ) : (
+            <p className="login__footer">Access is limited to authorised administrators.</p>
+          )}
         </div>
       </main>
     </div>

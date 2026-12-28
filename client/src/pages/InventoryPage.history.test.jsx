@@ -51,7 +51,7 @@ const historyCalls = () => fetch.mock.calls.filter(([url]) => /\/stock-adjustmen
 describe('View stock history action', () => {
   test('every row has a "View stock history" button named after its SKU', async () => {
     await renderLoaded();
-    expect(screen.getByRole('button', { name: 'View stock history for SKU-1' })).toHaveTextContent('View stock history');
+    expect(screen.getByRole('button', { name: 'View stock history for SKU-1' })).toHaveTextContent('History');
     expect(screen.getByRole('button', { name: 'View stock history for SKU-2' })).toBeInTheDocument();
     expect(historyCalls()).toHaveLength(0); // nothing is fetched until it is clicked
   });

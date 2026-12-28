@@ -336,3 +336,25 @@ describe('PWD-7: two password changes at the same moment', () => {
     expect(await loginCookie(ctx.app, ctx.admin.email, ctx.password)).toBeNull();
   });
 });
+
+// ------------------------------------------------------------------------------------------------------ demo account
+describe('ACC-DEMO: the public demo account', () => {
+  beforeEach(() => {
+    process.env.VITE_DEMO_EMAIL = ctx.admin.email;
+  });
+  afterEach(() => {
+    delete process.env.VITE_DEMO_EMAIL;
+  });
+
+  test('ACC-DEMO keeps its password and email, even with the right current password, but may change its display name', async () => {
+    const before = await snapshot();
+    const password = await changePassword(ctx.api, { currentPassword: ctx.password, newPassword: newPassword() });
+    const email = await profile({ email: 'someone-else@example.com', currentPassword: ctx.password });
+
+    expect(password.status).toBe(403);
+    expect(email.status).toBe(403);
+    expect(password.body).toEqual({ error: 'The sign-in details of the demo account cannot be changed' });
+    expect(await snapshot()).toEqual(before);
+    expect((await profile({ displayName: 'Visitor' })).status).toBe(200);
+  });
+});

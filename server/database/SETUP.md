@@ -18,6 +18,13 @@ Optional sample products and customers (development only, run once):
 psql -U postgres -d inventory_dev -v ON_ERROR_STOP=1 -1 -f server/database/seed.sql
 ```
 
+For the full demo instead (25 products, 14 customers, 47 orders with their history), first create an administrator with
+`npm run admin:create` in `server/`, then run this on the otherwise empty database:
+
+```powershell
+psql -U postgres -d inventory_dev -v ON_ERROR_STOP=1 -1 -f server/database/demo.sql
+```
+
 Then set the `DB_*` values in `server/.env` and `server/.env.test`, and check the result (read-only):
 
 ```powershell

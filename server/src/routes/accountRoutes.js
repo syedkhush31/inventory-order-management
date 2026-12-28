@@ -36,6 +36,9 @@ function sendKnownError(res, err) {
     // 403, not 401: the person IS signed in, they typed the wrong password. (401 would sign them out in the app.)
     return res.status(403).json({ error: 'Current password is incorrect', fields: ['currentPassword'] });
   }
+  if (err instanceof accountService.DemoAccountError) {
+    return res.status(403).json({ error: err.message });
+  }
   if (err instanceof accountService.DuplicateAccountEmailError) {
     return res.status(409).json({ error: 'Another account already uses this email', fields: ['email'] });
   }

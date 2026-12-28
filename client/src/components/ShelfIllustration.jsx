@@ -23,8 +23,9 @@ const BOXES = [
   ],
 ];
 
-const FILL = 'rgba(255,255,255,0.09)';
-const LINE = 'rgba(255,255,255,0.28)';
+const FILL = 'var(--color-surface)';
+const ACCENT = 'var(--color-brand)'; // a few boxes picked out in the brand colour
+const LINE = 'var(--color-shelf)';
 
 export default function ShelfIllustration() {
   return (
@@ -51,7 +52,7 @@ export default function ShelfIllustration() {
                   width={width}
                   height={height}
                   rx="2"
-                  fill={FILL}
+                  fill={(bay + shelf + dx) % 5 === 0 ? ACCENT : FILL}
                   stroke={LINE}
                   strokeWidth="1.5"
                 />

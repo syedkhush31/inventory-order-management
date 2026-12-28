@@ -17,8 +17,11 @@ export default function Sidebar({ current, onNavigate }) {
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <div className="sidebar__brand-name">{APP_NAME}</div>
-        <div className="sidebar__brand-tagline">{APP_TAGLINE}</div>
+        <span className="brand-mark"><Icon name="inventory" size={20} /></span>
+        <div>
+          <div className="sidebar__brand-name">{APP_NAME}</div>
+          <div className="sidebar__brand-tagline">{APP_TAGLINE}</div>
+        </div>
       </div>
       <nav aria-label="Main">
         <ul className="sidebar__nav">

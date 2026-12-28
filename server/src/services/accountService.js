@@ -37,6 +37,20 @@ class DuplicateAccountEmailError extends Error {
   }
 }
 
+// The public demo login must keep working for the next visitor, so its email and password are fixed.
+class DemoAccountError extends Error {
+  constructor() {
+    super('The sign-in details of the demo account cannot be changed');
+    this.name = 'DemoAccountError';
+  }
+}
+
+function refuseDemoAccount(row) {
+  if (row.email === process.env.VITE_DEMO_EMAIL) {
+    throw new DemoAccountError();
+  }
+}
+
 // True only for a duplicate on the email unique key (not for any other kind of database error).
 function isDuplicateEmail(err) {
   return err && err.code === 'ER_DUP_ENTRY' && String(err.sqlMessage || '').includes('uq_admins_email');
@@ -86,6 +100,7 @@ async function updateProfile(adminId, input) {
         changedFields.push('displayName');
       }
       if (requiresCurrentPassword(input, row.email)) {
+        refuseDemoAccount(row);
         if (input.currentPassword === undefined) {
           throw new CurrentPasswordRequiredError();
         }
@@ -131,6 +146,7 @@ async function changePassword(adminId, { currentPassword, newPassword }) {
     if (!row || !row.is_active) {
       throw new AccountNotFoundError();
     }
+    refuseDemoAccount(row);
     if (!(await bcrypt.compare(currentPassword, row.password_hash))) {
       throw new CurrentPasswordError();
     }
@@ -146,6 +162,7 @@ async function changePassword(adminId, { currentPassword, newPassword }) {
 }
 
 module.exports = {
+  DemoAccountError,
   requiresCurrentPassword,
   getAccount,
   updateProfile,

@@ -5,8 +5,8 @@
 }
 
 .badge--info {
-  color: var(--color-focus);
-  background: #e8f0f9;
+  color: var(--color-info);
+  background: var(--color-info-bg);
 }
 
 .cell__sub {
@@ -229,23 +229,25 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-1);
-  padding: var(--space-4);
+  padding: 20px 22px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
 .stat-card__label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-muted);
 }
 
 .stat-card__value {
   margin: 0;
-  font-size: 28px;
+  font-size: 36px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -255,8 +257,7 @@
 }
 
 .stat-card__note {
-  margin-top: var(--space-1);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-muted);
 }
 
@@ -264,37 +265,68 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
-  align-items: start;
 }
 
+.dashboard-grid > .panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Orders by status: one capsule per step of the pipeline, tallest where most orders are. */
 .status-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex: 1;
+  gap: var(--space-2);
   margin: 0;
-  padding: 0;
+  padding: var(--space-3) 22px 24px;
   list-style: none;
 }
 
 .status-list li {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  gap: 10px;
 }
 
-.status-list li:last-child {
-  border-bottom: 0;
+.status-list__bar {
+  position: relative;
+  width: 100%;
+  max-width: 56px;
+  flex: 1;
+  min-height: 168px;
+  max-height: 320px;
+  overflow: hidden;
+  background: var(--color-bg);
+  border-radius: 16px;
 }
+
+.status-list__bar::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--share) * 100%);
+  background: var(--color-muted);
+  border-radius: 16px;
+}
+
+.status-list__bar--warning::before { background: #e9a43a; }
+.status-list__bar--info::before { background: #4d8ad0; }
+.status-list__bar--success::before { background: var(--color-brand); }
+.status-list__bar--danger::before { background: #d9695f; }
 
 .status-list__count {
-  font-size: 18px;
-  font-weight: 600;
+  order: -1;
+  font-size: 20px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .panel__note {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  font-size: 13px;
+  padding: 0 22px 14px;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
@@ -310,6 +342,20 @@
 
 @media (max-width: 480px) {
   .stat-grid {
-    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .status-list {
+    padding-inline: 12px;
+    gap: 4px;
+  }
+
+  .status-list .badge {
+    padding-inline: 6px;
+    font-size: 11px;
   }
 }

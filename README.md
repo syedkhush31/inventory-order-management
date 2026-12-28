@@ -5,7 +5,8 @@ ShelfSync is a full-stack web application for a small business that needs to kee
 a controlled lifecycle (pending, confirmed, shipped, delivered or cancelled) and can always see who changed what and when.
 
 It is a portfolio project: it runs on PostgreSQL, has a live demo at
-https://inventory-order-management-gold.vercel.app (Vercel + Neon: `vercel.json`, `api/index.js`), and is written in plain JavaScript
+https://inventory-order-management-gold.vercel.app (choose **Open the demo warehouse**; hosted on Vercel + Neon:
+`vercel.json`, `api/index.js`), and is written in plain JavaScript
 (no TypeScript). The emphasis is on correctness: money is never handled as floating point, stock changes happen inside
 database transactions with row locks, and every input is validated on the server.
 
@@ -28,6 +29,8 @@ database transactions with row locks, and every input is validated on the server
 ## Screenshots
 
 Click any image to see it full size.
+
+![Dashboard with order counts by status, low stock and recent orders](docs/ScreenShots/Public/dashboard.png)
 
 <table>
   <tr>
@@ -67,8 +70,6 @@ Click any image to see it full size.
     </td>
   </tr>
 </table>
-
-_The Dashboard and the stock-adjustment form are not pictured yet._
 
 ## Technology stack
 
@@ -181,7 +182,7 @@ was introduced; nothing is back-filled.
 ## Project structure
 
 - `server/` Express API: `src/` (config, middleware, routes, validation, services, repositories), `tests/`, `scripts/`
-  (`create-admin.js`, `db-check.js`) and `database/` (`schema.sql`, `seed.sql`, `SETUP.md`)
+  (`create-admin.js`, `db-check.js`) and `database/` (`schema.sql`, `seed.sql`, `demo.sql`, `SETUP.md`)
 - `client/` React + Vite app: `src/` (pages, components, API helpers, hooks, styles, tests)
 - `docs/` Design notes: [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)
 
@@ -215,7 +216,10 @@ Open **http://localhost:5173** (not `127.0.0.1`: the API accepts only the exact 
 server forwards `/api` calls to the API. Leave `NODE_ENV` unset in your terminal (unset means development). The API
 refuses to start if it is set to `test` or any value other than `development` or `production`.
 
-Optional sample data (5 products and 3 customers, no administrators) is in `server/database/seed.sql`; see SETUP.md.
+Optional sample data (no administrators): `server/database/seed.sql` has 5 products and 3 customers; `server/database/demo.sql`
+is the live demo, a coffee supplier with 25 products, 14 customers and 47 orders over two months. Load one of them; see
+[SETUP.md](server/database/SETUP.md). To show the one-click demo button, build the client with `VITE_DEMO_EMAIL` and
+`VITE_DEMO_PASSWORD`, and give the API the same `VITE_DEMO_EMAIL` so that account's email and password cannot be changed.
 
 ## Database setup
 
@@ -503,9 +507,8 @@ record test results; run the commands above.
 - **Rate limiting** is held in memory per server process, so it resets when the server restarts and is not shared between
   several instances. If the API runs behind a reverse proxy, Express's `trust proxy` setting is not configured yet, so the
   per-IP login limit would see the proxy's address.
-- **Not deployment-ready as shipped.** There is no Dockerfile, hosting guide, health-check route or graceful shutdown. The
-  API does not serve the built client. The login cookie is `SameSite=Lax`, so the client and the API need to be served from
-  the same site (for example behind one reverse proxy).
+- **Hosting.** The live demo serves the built client and the API from one Vercel address, which the `SameSite=Lax` login
+  cookie needs. There is no Dockerfile, health-check route or graceful shutdown for other hosts.
 - **Orders** cannot be edited after creation (only moved through statuses), have no date filter, and one order has at most
   50 lines. There are no invoices, payments, shipping details, returns or partial shipments.
 - **Single currency**, no tax handling; prices have two decimals.
@@ -516,7 +519,6 @@ record test results; run the commands above.
   reliably against a real database: the `503` "busy" answer (it needs PostgreSQL's 50-second lock-wait timeout) and an order that
   was saved but could not be read back.
 - **Dashboard** figures come from several list requests rather than one summary endpoint.
-- **No screenshots, demo or license file yet.**
 
 ## Possible future improvements
 
