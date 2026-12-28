@@ -1,5 +1,5 @@
 // Exact money arithmetic. Amounts are handled as whole cents (integers), never as floating-point numbers,
-// so 0.1 + 0.2 style errors cannot happen. MySQL DECIMAL values arrive as strings such as "19.99".
+// so 0.1 + 0.2 style errors cannot happen. PostgreSQL DECIMAL values arrive as strings such as "19.99".
 
 // Largest value of orders.total_amount, DECIMAL(12,2): 9999999999.99, i.e. this many cents.
 const MAX_TOTAL_CENTS = 999999999999;

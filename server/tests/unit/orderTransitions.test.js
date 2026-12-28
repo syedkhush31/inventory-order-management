@@ -3,9 +3,9 @@
 // (order status, product stock, movement rows) is only updated by the mocked write functions, so the tests can show
 // that stock, movements and status are saved or discarded together.
 //
-// These tests do NOT prove how MySQL locks rows (FOR UPDATE ordering, deadlocks, lock waits), that the SQL runs, or
+// These tests do NOT prove how PostgreSQL locks rows (FOR UPDATE ordering, deadlocks, lock waits), that the SQL runs, or
 // that the unique key on stock_adjustments exists: the "concurrent" cases below simulate the second request seeing
-// the status the first one committed, which is what the order-row lock guarantees on a real server. Real-MySQL
+// the status the first one committed, which is what the order-row lock guarantees on a real server. Real-PostgreSQL
 // behaviour is unverified until it is tried manually or with integration tests.
 const crypto = require('crypto');
 

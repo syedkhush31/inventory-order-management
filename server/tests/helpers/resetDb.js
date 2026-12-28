@@ -37,11 +37,11 @@ async function resetTestDatabase(pool) {
 
   const activePool = pool || getPool();
   // Ask the server itself which database this connection is really using.
-  const [[row]] = await activePool.query('SELECT DATABASE() AS db');
+  const [[row]] = await activePool.query('SELECT current_database() AS db');
   assertLiveDatabaseIsTestDatabase(row.db);
 
   for (const table of TABLES_IN_DELETE_ORDER) {
-    await activePool.query(`DELETE FROM \`${table}\``); // table names come from the constant above
+    await activePool.query(`DELETE FROM ${table}`); // table names come from the constant above
   }
 }
 

@@ -1,4 +1,4 @@
-// Privacy against the real MySQL TEST database (inventory_test): after every kind of change has been made with
+// Privacy against the real PostgreSQL TEST database (inventory_test): after every kind of change has been made with
 // distinctive, made-up personal values, the audit log, the Activity feed and the account/settings/login responses must
 // not contain passwords, hashes, tokens or the personal field values.
 // This file WRITES to the test database: every test starts from empty tables (resetTestDatabase) and the tables are

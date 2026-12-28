@@ -1,6 +1,6 @@
 // POST /api/products/:id/stock-adjustments with the repositories and the transaction helper mocked: no database
 // is touched. The fake transaction records commit/rollback so we can prove the stock change and the history row
-// are saved or discarded together. These tests do NOT prove how MySQL locks rows or that the SQL runs; that
+// are saved or discarded together. These tests do NOT prove how PostgreSQL locks rows or that the SQL runs; that
 // needs the (not yet written) integration tests against inventory_test.
 const crypto = require('crypto');
 

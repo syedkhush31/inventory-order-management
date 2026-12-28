@@ -97,7 +97,7 @@ function describeProductChanges(before, data) {
 }
 
 // Saves the product and its audit record in ONE transaction, then reads the product back so the response contains
-// the values MySQL generated. adminId is the signed-in administrator.
+// the values PostgreSQL generated. adminId is the signed-in administrator.
 async function createProduct(data, adminId) {
   let id;
   try {

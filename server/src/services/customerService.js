@@ -63,7 +63,7 @@ function changedCustomerFields(before, data) {
 }
 
 // Saves the customer and its audit record in ONE transaction, then reads it back so the response contains the values
-// MySQL generated. adminId is the signed-in administrator.
+// PostgreSQL generated. adminId is the signed-in administrator.
 async function createCustomer(data, adminId) {
   let id;
   try {

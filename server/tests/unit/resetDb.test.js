@@ -1,4 +1,4 @@
-// Checks the cleanup helper's safety guards with a fake pool: MySQL is never contacted.
+// Checks the cleanup helper's safety guards with a fake pool: PostgreSQL is never contacted.
 // The fake records every statement so we can prove no DELETE is issued when a guard fails.
 const crypto = require('crypto');
 
@@ -16,7 +16,7 @@ function fakePool(liveDatabase) {
     statements,
     query: async (sql) => {
       statements.push(sql);
-      return sql.startsWith('SELECT DATABASE()') ? [[{ db: liveDatabase }]] : [{}];
+      return sql.startsWith('SELECT current_database()') ? [[{ db: liveDatabase }]] : [{}];
     },
   };
 }
@@ -56,7 +56,7 @@ describe('resetTestDatabase', () => {
   test.each(['inventory_dev', 'othershop_test'])('rejects a live database named %s without any write', async (live) => {
     const pool = fakePool(live);
     await expect(resetTestDatabase(pool)).rejects.toThrow(/Refusing to reset/);
-    expect(pool.statements).toEqual(['SELECT DATABASE() AS db']); // read-only, no DELETE
+    expect(pool.statements).toEqual(['SELECT current_database() AS db']); // read-only, no DELETE
   });
 
   test('rejects when no database is selected', async () => {
@@ -84,16 +84,16 @@ describe('resetTestDatabase', () => {
     const pool = fakePool('inventory_test');
     await resetTestDatabase(pool);
     expect(pool.statements).toEqual([
-      'SELECT DATABASE() AS db',
-      'DELETE FROM `audit_log`',
-      'DELETE FROM `app_settings`',
-      'DELETE FROM `stock_adjustments`',
-      'DELETE FROM `order_status_history`',
-      'DELETE FROM `order_items`',
-      'DELETE FROM `orders`',
-      'DELETE FROM `customers`',
-      'DELETE FROM `products`',
-      'DELETE FROM `admins`',
+      'SELECT current_database() AS db',
+      'DELETE FROM audit_log',
+      'DELETE FROM app_settings',
+      'DELETE FROM stock_adjustments',
+      'DELETE FROM order_status_history',
+      'DELETE FROM order_items',
+      'DELETE FROM orders',
+      'DELETE FROM customers',
+      'DELETE FROM products',
+      'DELETE FROM admins',
     ]);
     expect(TABLES_IN_DELETE_ORDER).toHaveLength(9);
   });

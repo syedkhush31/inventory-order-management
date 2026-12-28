@@ -28,7 +28,7 @@ function assertConfiguredTarget({ nodeEnv, envFile, dbName }) {
   }
 }
 
-// Call with the result of SELECT DATABASE() before prompting for anything.
+// Call with the result of SELECT current_database() before prompting for anything.
 function assertLiveTarget(liveName) {
   if (liveName !== DEV_DATABASE_NAME) {
     throw new Error(`Refusing to run: connected database is not exactly "${DEV_DATABASE_NAME}".`);

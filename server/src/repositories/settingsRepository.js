@@ -4,10 +4,9 @@
 // The writing functions take the `connection` of a transaction (see withTransaction in config/db.js), so a setting
 // change and its audit record are saved or discarded together. Reading uses the pool unless a connection is given.
 //
-// Both writes are INSERT ... ON DUPLICATE KEY UPDATE on the primary key (setting_key), so "create the row if it is
+// Both writes are INSERT ... ON CONFLICT DO UPDATE on the primary key (setting_key), so "create the row if it is
 // missing, otherwise change it" is ONE atomic statement. There is never a separate "does it exist?" check followed by an
-// INSERT or UPDATE, which is what let two first-time saves collide. The new values are passed as parameters twice instead
-// of using VALUES(), which newer MySQL 8 versions mark as deprecated.
+// INSERT or UPDATE, which is what let two first-time saves collide. The new values are passed as parameters twice.
 const { getPool } = require('../config/db');
 
 // Returns the stored text for a setting, or null when there is no row. A plain read: it takes no locks.
@@ -22,7 +21,7 @@ async function getValue(key, executor = getPool()) {
 async function ensureRow(connection, { key, defaultValue }) {
   await connection.query(
     `INSERT INTO app_settings (setting_key, setting_value, updated_by_admin_id) VALUES (?, ?, NULL)
-     ON DUPLICATE KEY UPDATE setting_value = setting_value`,
+     ON CONFLICT (setting_key) DO UPDATE SET setting_value = app_settings.setting_value`,
     [key, defaultValue]
   );
 }
@@ -41,7 +40,7 @@ async function getValueForUpdate(connection, key) {
 async function upsert(connection, { key, value, adminId }) {
   await connection.query(
     `INSERT INTO app_settings (setting_key, setting_value, updated_by_admin_id) VALUES (?, ?, ?)
-     ON DUPLICATE KEY UPDATE setting_value = ?, updated_by_admin_id = ?`,
+     ON CONFLICT (setting_key) DO UPDATE SET setting_value = ?, updated_by_admin_id = ?`,
     [key, value, adminId, value, adminId]
   );
 }

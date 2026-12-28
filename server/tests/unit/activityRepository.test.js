@@ -1,5 +1,5 @@
 // Checks the SQL text and values the activity repository builds, using a fake pool. This proves how the queries are
-// assembled (read-only, placeholders, filters, paging). It does NOT prove they run on a real MySQL server.
+// assembled (read-only, placeholders, filters, paging). It does NOT prove they run on a real PostgreSQL server.
 const fs = require('fs');
 const path = require('path');
 

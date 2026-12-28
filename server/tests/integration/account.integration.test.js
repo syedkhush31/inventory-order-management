@@ -1,4 +1,4 @@
-// The signed-in administrator's own account against the real MySQL TEST database (inventory_test): the profile, the
+// The signed-in administrator's own account against the real PostgreSQL TEST database (inventory_test): the profile, the
 // password change, the session version (token_version) that ends other sessions, and the wrong-password limiter.
 // This file WRITES to the test database: every test starts from empty tables (resetTestDatabase) and the tables are
 // emptied again afterwards. See tests/helpers/integrationEnv.js for the guards that refuse to run against anything but

@@ -1,6 +1,6 @@
 // POST /api/products with the repositories mocked: no database is touched.
 // These tests prove the route, validation, auth and error mapping. They do NOT prove
-// that MySQL accepts the INSERT or reports a duplicate SKU the way the mock does.
+// that PostgreSQL accepts the INSERT or reports a duplicate SKU the way the mock does.
 const crypto = require('crypto');
 
 process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');

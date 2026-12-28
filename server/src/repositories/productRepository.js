@@ -1,8 +1,6 @@
 // All SQL for the products table.
 //
-// Query strategy: pool.query() with ? placeholders. mysql2 fills the placeholders on the client
-// (escaping strings, writing integers as plain digits), so LIMIT/OFFSET work on every MySQL 8 version.
-// (pool.execute() sends numbers as DOUBLE, which newer MySQL 8 servers can reject for LIMIT.)
+// Query strategy: pool.query() with ? placeholders; the values travel separately from the SQL text (config/postgres.js).
 // Sort columns cannot be placeholders, so they come from the fixed whitelist below.
 const { getPool } = require('../config/db');
 
@@ -73,7 +71,7 @@ async function list({ q, status, sort, order, page, pageSize }) {
 }
 
 // Inserts one product and returns its new id. is_active, created_at and updated_at use the
-// table defaults, so a new product is always active. A duplicate SKU makes MySQL throw
+// table defaults, so a new product is always active. A duplicate SKU makes PostgreSQL throw
 // ER_DUP_ENTRY (the unique key uq_products_sku is the final authority, even for concurrent requests).
 // executor: the connection of a transaction (see withTransaction), or the pool by default.
 async function create({ sku, name, price, stockQuantity }, executor = getPool()) {
@@ -107,7 +105,7 @@ async function findByIdForUpdate(connection, id) {
 const EDITABLE_COLUMNS = { sku: 'sku', name: 'name', price: 'price' };
 
 // Changes only the fields that were sent. Does nothing if no editable field is present. A duplicate SKU makes
-// MySQL throw ER_DUP_ENTRY (uq_products_sku). A product id that does not exist simply matches no row.
+// PostgreSQL throw ER_DUP_ENTRY (uq_products_sku). A product id that does not exist simply matches no row.
 async function update(id, fields, executor = getPool()) {
   const keys = Object.keys(EDITABLE_COLUMNS).filter((key) => fields[key] !== undefined);
   if (keys.length === 0) {
@@ -131,7 +129,7 @@ async function lockForUpdate(connection, id) {
   return rows[0] || null;
 }
 
-// Writes an absolute quantity (already checked by the caller). The column is UNSIGNED, so MySQL itself would
+// Writes an absolute quantity (already checked by the caller). The column has a CHECK, so the database itself would
 // still refuse a negative value.
 async function setStockQuantity(connection, id, stockQuantity) {
   await connection.query('UPDATE products SET stock_quantity = ? WHERE id = ?', [stockQuantity, id]);

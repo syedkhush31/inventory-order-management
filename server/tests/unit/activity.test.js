@@ -1,6 +1,6 @@
 // GET /api/activity with the activity repository mocked: no database is touched. These tests prove validation, auth,
 // the shape of the response, how the three sources are merged, and that order stock movements are nested inside their
-// order events. They do NOT prove the SQL runs on MySQL.
+// order events. They do NOT prove the SQL runs on PostgreSQL.
 const crypto = require('crypto');
 
 process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');

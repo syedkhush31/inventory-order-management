@@ -73,7 +73,7 @@ async function list({ q, status, sort, order, page, pageSize }) {
 }
 
 // Inserts one customer and returns its new id. New customers are active (the table default). A duplicate email
-// makes MySQL throw ER_DUP_ENTRY (the unique key uq_customers_email is the final authority, even for concurrent requests).
+// makes PostgreSQL throw ER_DUP_ENTRY (the unique key uq_customers_email is the final authority, even for concurrent requests).
 // executor: the connection of a transaction (see withTransaction), or the pool by default.
 async function create({ name, email, phone, address }, executor = getPool()) {
   const [result] = await executor.query('INSERT INTO customers (name, email, phone, address) VALUES (?, ?, ?, ?)', [
@@ -102,7 +102,7 @@ async function findByIdForUpdate(connection, id) {
 const EDITABLE_COLUMNS = { name: 'name', email: 'email', phone: 'phone', address: 'address' };
 
 // Changes only the fields that were sent (null is a real value: it clears phone or address). Does nothing if no
-// editable field is present. A duplicate email makes MySQL throw ER_DUP_ENTRY. An id that does not exist matches no row.
+// editable field is present. A duplicate email makes PostgreSQL throw ER_DUP_ENTRY. An id that does not exist matches no row.
 async function update(id, fields, executor = getPool()) {
   const keys = Object.keys(EDITABLE_COLUMNS).filter((key) => fields[key] !== undefined);
   if (keys.length === 0) {

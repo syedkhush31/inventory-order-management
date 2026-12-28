@@ -1,11 +1,11 @@
-// Requests racing each other against the real MySQL TEST database (inventory_test). These exercise the row locks that the
+// Requests racing each other against the real PostgreSQL TEST database (inventory_test). These exercise the row locks that the
 // unit tests can only imitate: confirming the same order twice, orders competing for scarce stock, orders whose lines
 // are listed in opposite order, many stock corrections at once, and a confirm racing a cancel.
 // This file WRITES to the test database: every test starts from empty tables (resetTestDatabase) and the tables are
 // emptied again afterwards. See tests/helpers/integrationEnv.js for the guards that refuse to run against anything but
 // inventory_test.
 //
-// Every assertion is about an OUTCOME that must hold whichever request MySQL happens to run first (how many succeed,
+// Every assertion is about an OUTCOME that must hold whichever request PostgreSQL happens to run first (how many succeed,
 // that stock never goes below zero, that history and movements agree). None depends on timing.
 const { INTEGRATION_TIMEOUT, useIntegrationDatabase } = require('../helpers/integrationEnv');
 const f = require('../helpers/factories');

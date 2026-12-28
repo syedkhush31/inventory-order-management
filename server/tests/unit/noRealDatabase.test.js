@@ -1,9 +1,9 @@
-// Proves the safety net in tests/setup/blockRealDatabase.js: inside a unit test the MySQL driver can not open a pool,
+// Proves the safety net in tests/setup/blockRealDatabase.js: inside a unit test the PostgreSQL driver can not open a pool,
 // so no unit test can reach a real database (inventory_dev or inventory_test) by accident.
-const mysql = require('mysql2/promise');
+const { createPool } = require('../../src/config/postgres');
 
 test('creating a connection pool inside a unit test is refused', () => {
-  expect(() => mysql.createPool({ host: 'localhost', user: 'x', password: 'x', database: 'x' })).toThrow(
+  expect(() => createPool({ host: 'localhost', user: 'x', password: 'x', database: 'x' })).toThrow(
     /must not open a database connection/
   );
 });

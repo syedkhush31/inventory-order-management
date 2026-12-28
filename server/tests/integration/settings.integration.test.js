@@ -1,4 +1,4 @@
-// Settings against the real MySQL TEST database (inventory_test): reading and saving the low-stock threshold, the audit
+// Settings against the real PostgreSQL TEST database (inventory_test): reading and saving the low-stock threshold, the audit
 // record of a change, validation, and two administrators saving for the first time at the same moment.
 // This file WRITES to the test database: every test starts from empty tables (resetTestDatabase) and the tables are
 // emptied again afterwards. See tests/helpers/integrationEnv.js for the guards that refuse to run against anything but

@@ -57,7 +57,7 @@ function sendKnownError(res, err) {
     return res.status(409).json({ error: err.message, productIds: err.productIds });
   }
   if (err instanceof orderService.OrderBusyError) {
-    // Another request held a lock on this order or one of its products for too long, or MySQL ended this one to break
+    // Another request held a lock on this order or one of its products for too long, or PostgreSQL ended this one to break
     // a deadlock. Nothing was saved. Only the status-change routes can produce this error.
     res.set('Retry-After', '2');
     return res.status(503).json({ error: err.message });

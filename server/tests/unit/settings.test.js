@@ -1,7 +1,7 @@
 // /api/settings with the database layer replaced by fakes: no database is touched. The fake transaction records
 // begin / commit / rollback and really puts the stored setting back when a transaction fails (including a row that the
 // transaction itself created), so these tests can prove that a setting and its audit record are saved or discarded
-// together. They do NOT prove how MySQL locks rows or that the SQL runs; the exact SQL text is checked in
+// together. They do NOT prove how PostgreSQL locks rows or that the SQL runs; the exact SQL text is checked in
 // adminSettingsRepositories.test.js.
 const crypto = require('crypto');
 

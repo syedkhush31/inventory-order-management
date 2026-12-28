@@ -1,10 +1,9 @@
 -- Sample DEVELOPMENT data: products and customers only. No administrators, no passwords.
--- Run by the ADMIN account against inventory_dev only (see SETUP.md).
+-- Run against inventory_dev only (see SETUP.md).
 -- Running it twice fails on the unique SKU/email constraints instead of duplicating rows.
 
--- Guard: the subquery below returns two rows (an error that stops the script)
--- when the selected database name ends in "_test". In any other database it is harmless.
-SELECT IF(DATABASE() LIKE '%\_test', (SELECT 1 UNION ALL SELECT 2), 0) AS seed_guard;
+-- Guard: stops the script with a "division by zero" error when the database name ends in "_test".
+SELECT 1 / (CASE WHEN current_database() LIKE '%\_test' THEN 0 ELSE 1 END) AS seed_guard;
 
 INSERT INTO products (sku, name, price, stock_quantity) VALUES
   ('SKU-1001', 'Wireless Mouse',        19.99, 120),

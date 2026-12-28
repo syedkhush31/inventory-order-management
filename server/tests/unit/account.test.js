@@ -1,7 +1,7 @@
 // /api/account (profile and password change) with the database layer replaced by fakes: no database is touched.
 // The fake transaction records begin / commit / rollback and really puts the "admin row" back when a transaction fails,
 // so these tests can prove that a password change and its session-version bump, and every audit record, are saved or
-// discarded together. They do NOT prove how MySQL locks rows or that the SQL runs.
+// discarded together. They do NOT prove how PostgreSQL locks rows or that the SQL runs.
 const crypto = require('crypto');
 
 process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');

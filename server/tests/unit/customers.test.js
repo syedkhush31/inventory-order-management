@@ -1,5 +1,5 @@
 // /api/customers with the repository mocked: no database is touched. These tests prove routing, validation,
-// auth and error mapping. They do NOT prove that MySQL accepts the SQL or reports a duplicate email the way the
+// auth and error mapping. They do NOT prove that PostgreSQL accepts the SQL or reports a duplicate email the way the
 // mock does. The SQL text built by the real repository is checked against a fake pool in the last section.
 const crypto = require('crypto');
 

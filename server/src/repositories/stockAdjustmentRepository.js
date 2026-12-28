@@ -3,7 +3,7 @@
 // together with the stock change it describes. listByProduct() only reads, using the pool.
 const { getPool } = require('../config/db');
 
-// Inserts one history row and returns it as stored (including the timestamp MySQL generated).
+// Inserts one history row and returns it as stored (including the timestamp PostgreSQL generated).
 async function insert(connection, { productId, quantityDelta, reason, adminId }) {
   const [result] = await connection.query(
     'INSERT INTO stock_adjustments (product_id, quantity_delta, reason, admin_id) VALUES (?, ?, ?, ?)',
@@ -18,7 +18,7 @@ async function insert(connection, { productId, quantityDelta, reason, adminId })
 
 // Inserts the stock movement caused by an order: movementType is 'ORDER_CONFIRMED' (a deduction, negative delta) or
 // 'ORDER_CANCELLED' (a restore, positive delta). Needs migration 002. The unique key (order_id, product_id,
-// movement_type) makes MySQL refuse a second deduction or restore for the same order and product.
+// movement_type) makes PostgreSQL refuse a second deduction or restore for the same order and product.
 async function insertOrderMovement(connection, { productId, quantityDelta, reason, adminId, orderId, movementType }) {
   await connection.query(
     `INSERT INTO stock_adjustments (product_id, quantity_delta, reason, admin_id, order_id, movement_type)

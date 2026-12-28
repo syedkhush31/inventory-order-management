@@ -15,10 +15,11 @@ const config = {
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   db: {
     host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT) || 3306,
+    port: Number(process.env.DB_PORT) || 5432,
     name: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
+    ssl: process.env.DB_SSL === 'true', // hosted databases (Neon) need an encrypted connection
   },
   jwt: {
     secret: process.env.JWT_SECRET,

@@ -55,7 +55,7 @@ async function findForUpdate(connection, id) {
 }
 
 // The columns a profile edit may change. Column names cannot be placeholders, so they come from this fixed list;
-// the values always go through ? placeholders. A duplicate email makes MySQL throw ER_DUP_ENTRY (uq_admins_email).
+// the values always go through ? placeholders. A duplicate email makes PostgreSQL throw ER_DUP_ENTRY (uq_admins_email).
 const PROFILE_COLUMNS = { displayName: 'display_name', email: 'email' };
 
 async function updateProfile(connection, id, fields) {

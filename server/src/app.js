@@ -16,6 +16,9 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+// On Vercel every request arrives through one proxy; trust it so rate limits see the visitor's real IP.
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors({ origin: env.clientOrigin, credentials: true }));
 app.use(requireSameOrigin);

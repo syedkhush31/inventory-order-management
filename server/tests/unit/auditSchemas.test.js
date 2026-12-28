@@ -31,11 +31,11 @@ const SENSITIVE_TEXTS = [
 ];
 
 describe('event list', () => {
-  test('matches the event_type ENUM in migration 003 and schema.sql, in order', () => {
+  test('matches the event_type list in schema.sql, in order', () => {
     const databaseDir = path.join(__dirname, '..', '..', 'database');
-    for (const file of ['migrations/003_add_audit_log_and_settings.sql', 'schema.sql']) {
+    for (const file of ['schema.sql']) {
       const sql = fs.readFileSync(path.join(databaseDir, file), 'utf8');
-      const block = /event_type\s+ENUM\(([\s\S]*?)\)\s+NOT NULL/.exec(sql)[1];
+      const block = /event_type IN \(([\s\S]*?)\)\)/.exec(sql)[1];
       expect(block.match(/'[A-Z_]+'/g).map((v) => v.slice(1, -1))).toEqual(EVENT_TYPES);
     }
   });

@@ -1,6 +1,6 @@
 // /api/orders with the repository and the transaction helper mocked: no database is touched. These tests prove
 // routing, validation, auth, error mapping, exact money maths and that the order, its lines and its first status
-// record are committed or rolled back together. They do NOT prove that MySQL accepts the SQL, how it locks rows
+// record are committed or rolled back together. They do NOT prove that PostgreSQL accepts the SQL, how it locks rows
 // or what it returns; the SQL text of the real repository is only checked against a fake pool in the last section.
 const crypto = require('crypto');
 

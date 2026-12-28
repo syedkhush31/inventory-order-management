@@ -18,7 +18,7 @@ async function countRows(table) {
   if (!TABLES.includes(table)) {
     throw new Error(`Unknown table: ${table}`);
   }
-  const rows = await query(`SELECT COUNT(*) AS n FROM \`${table}\``); // table name comes from the list above
+  const rows = await query(`SELECT COUNT(*) AS n FROM ${table}`); // table name comes from the list above
   return Number(rows[0].n);
 }
 

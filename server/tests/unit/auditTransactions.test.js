@@ -1,7 +1,7 @@
 // Product and customer changes are saved together with their audit record, or not at all.
 // The repositories and the transaction helper are fakes: the fake transaction records begin / commit / rollback and
 // really "undoes" what a callback did when it fails, so we can prove the audit record and the change share fate.
-// These tests do NOT prove how MySQL behaves; they prove our code uses ONE transaction connection for both writes.
+// These tests do NOT prove how PostgreSQL behaves; they prove our code uses ONE transaction connection for both writes.
 jest.mock('../../src/config/db', () => ({ withTransaction: jest.fn(), getPool: jest.fn() }));
 jest.mock('../../src/repositories/auditRepository', () => ({ insert: jest.fn() }));
 jest.mock('../../src/repositories/productRepository', () => ({

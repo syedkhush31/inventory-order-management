@@ -4,7 +4,8 @@ ShelfSync is a full-stack web application for a small business that needs to kee
 **customers** and **orders** in one place. A single administrator signs in, manages the catalogue, takes orders through
 a controlled lifecycle (pending, confirmed, shipped, delivered or cancelled) and can always see who changed what and when.
 
-It is a portfolio project: it runs locally against MySQL, has no hosted demo, and is written in plain JavaScript
+It is a portfolio project: it runs on PostgreSQL, has a live demo at
+https://inventory-order-management-gold.vercel.app (Vercel + Neon: `vercel.json`, `api/index.js`), and is written in plain JavaScript
 (no TypeScript). The emphasis is on correctness: money is never handled as floating point, stock changes happen inside
 database transactions with row locks, and every input is validated on the server.
 
@@ -17,7 +18,7 @@ database transactions with row locks, and every input is validated on the server
 - [Audit logging and the Activity page](#audit-logging-and-the-activity-page)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
-- [Database setup and migrations](#database-setup-and-migrations)
+- [Database setup](#database-setup)
 - [Environment variables](#environment-variables)
 - [API reference](#api)
 - [Testing](#testing)
@@ -75,7 +76,7 @@ _The Dashboard and the stock-adjustment form are not pictured yet._
 |---|---|
 | Frontend | React 19, Vite 8, plain CSS; no router or state library (pages use the browser History API) |
 | Backend | Node.js, Express 5 |
-| Database | MySQL 8 (InnoDB, `utf8mb4`), accessed with `mysql2` and `?` placeholders only |
+| Database | PostgreSQL, accessed with `pg` and `?` placeholders only |
 | Validation | zod |
 | Authentication | JSON Web Tokens (`jsonwebtoken`, HS256) in an HttpOnly cookie, passwords hashed with `bcryptjs` |
 | Security middleware | `helmet`, `cors` (one allowed origin), `express-rate-limit`, a same-origin (CSRF) check |
@@ -180,20 +181,20 @@ was introduced; nothing is back-filled.
 ## Project structure
 
 - `server/` Express API: `src/` (config, middleware, routes, validation, services, repositories), `tests/`, `scripts/`
-  (`create-admin.js`, `db-check.js`) and `database/` (`schema.sql`, `migrations/`, `seed.sql`, `SETUP.md`)
+  (`create-admin.js`, `db-check.js`) and `database/` (`schema.sql`, `seed.sql`, `SETUP.md`)
 - `client/` React + Vite app: `src/` (pages, components, API helpers, hooks, styles, tests)
 - `docs/` Design notes: [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)
 
 ## Getting started
 
-Requirements: Node.js, npm and MySQL 8. The commands below are for Windows PowerShell; other shells work the same
+Requirements: Node.js, npm and PostgreSQL 14+. The commands below are for Windows PowerShell; other shells work the same
 apart from the file-copy command.
 
 1. Install dependencies:
    ```powershell
    cd server; npm install; cd ..\client; npm install; cd ..
    ```
-2. Create the databases and the limited `inventory_app` account, and apply the schema. Follow
+2. Create the databases and apply the schema. Follow
    [server/database/SETUP.md](server/database/SETUP.md) exactly.
 3. Create your local environment files from the examples, then edit them (never commit them):
    ```powershell
@@ -216,25 +217,13 @@ refuses to start if it is set to `test` or any value other than `development` or
 
 Optional sample data (5 products and 3 customers, no administrators) is in `server/database/seed.sql`; see SETUP.md.
 
-## Database setup and migrations
+## Database setup
 
 Two databases are used: `inventory_dev` (the app) and `inventory_test` (integration tests only). The schema has **nine tables**:
 `admins`, `products`, `customers`, `orders`, `order_items`, `order_status_history`, `stock_adjustments`, `audit_log` and
 `app_settings`.
 
-- **New database:** run `server/database/schema.sql` once on an empty database. It already contains everything below.
-- **Existing older database:** apply the migrations **in this order, each once**, with the MySQL admin account:
-
-| Migration | File | Adds |
-|---|---|---|
-| 001 | `001_add_stock_adjustments.sql` | The `stock_adjustments` table |
-| 002 | `002_add_order_stock_movements.sql` | `order_id` and `movement_type` columns, a unique key and a foreign key on `stock_adjustments` |
-| 003 | `003_add_audit_log_and_settings.sql` | The `audit_log` and `app_settings` tables and `admins.display_name` / `admins.token_version` |
-
-Never run a migration on a database created from the current `schema.sql` (it already has the changes and the script
-would stop with an error), and never re-run migration 003 after it partly succeeded; SETUP.md explains the recovery steps.
-`npm run db:check` (read-only) reports which migrations a database has. Back up first; SETUP.md has the commands for
-backing up and restoring on Windows.
+Run `server/database/schema.sql` once on an empty database. `npm run db:check` (read-only) reports anything missing.
 
 ## Environment variables
 
@@ -246,7 +235,7 @@ The `.example` files in the project root show the layout.
 | `NODE_ENV` | Leave unset for development; `production` turns on the `Secure` cookie flag. Do not set it to `test` yourself |
 | `PORT` | API port (default 5000) |
 | `CLIENT_ORIGIN` | The one allowed frontend origin (default `http://localhost:5173`) |
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | MySQL connection. `DB_NAME` must be `inventory_dev` in `.env` and exactly `inventory_test` in `.env.test` |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | PostgreSQL connection. `DB_NAME` must be `inventory_dev` in `.env` and exactly `inventory_test` in `.env.test` |
 | `JWT_SECRET` | At least 32 random characters (the API will not start without a valid one). Use a different value in `.env` and `.env.test`; this is a recommendation, not something the code enforces |
 | `VITE_API_BASE_URL` | Client only, optional: the API address if it is not served from the same origin (never put secrets in it) |
 
@@ -465,8 +454,8 @@ A `SHIPPED` order can only be delivered: it cannot be cancelled. A `DELIVERED` o
   returns `409 { "error": "This order is already CONFIRMED", "currentStatus": "CONFIRMED" }` (the message says "already" when
   the order has that status, otherwise "is X and cannot be changed to Y") and changes nothing.
 - Unknown id `404`; invalid id `400`. Success is `200 { "order": { ... } }` in the details shape below.
-- Busy order: if another request holds a lock on the order or one of its products for too long (MySQL
-  `ER_LOCK_WAIT_TIMEOUT`), or MySQL ends the request to break a deadlock (`ER_LOCK_DEADLOCK`), the answer is
+- Busy order: if another request holds a lock on the order or one of its products for too long (PostgreSQL
+  `ER_LOCK_WAIT_TIMEOUT`), or PostgreSQL ends the request to break a deadlock (`ER_LOCK_DEADLOCK`), the answer is
   `503 { "error": "The order is busy; please try again." }` with a `Retry-After: 2` header. The transaction was rolled
   back, so nothing was saved and trying again is safe. Only these two database errors are treated this way, and only on
   these four status routes; any other database error is the generic `500`.
@@ -485,8 +474,8 @@ Run these from `server/` or `client/`. **Know which commands write to a database
 
 | Command | What it does | Database effect |
 |---|---|---|
-| `server`: `npm test` or `npm run test:unit` | Server unit tests with mocks | None. The MySQL driver is replaced by a fake that refuses to connect, so a unit test cannot reach any database. |
-| `server`: `npm run test:integration` | Integration tests against real MySQL: authentication and sessions, accounts and passwords, settings, orders, stock, activity, audit-log privacy and concurrent requests | **WRITES.** Empties all nine tables of `inventory_test` before every test and after the run, and creates its own test data (administrators, customers, products, orders). It refuses to run unless the configured and the live database are exactly `inventory_test`, and its helpers send only `SELECT`, `INSERT` and `UPDATE` statements that never name a database. It never targets `inventory_dev`. |
+| `server`: `npm test` or `npm run test:unit` | Server unit tests with mocks | None. The PostgreSQL driver is replaced by a fake that refuses to connect, so a unit test cannot reach any database. |
+| `server`: `npm run test:integration` | Integration tests against real PostgreSQL: authentication and sessions, accounts and passwords, settings, orders, stock, activity, audit-log privacy and concurrent requests | **WRITES.** Empties all nine tables of `inventory_test` before every test and after the run, and creates its own test data (administrators, customers, products, orders). It refuses to run unless the configured and the live database are exactly `inventory_test`, and its helpers send only `SELECT`, `INSERT` and `UPDATE` statements that never name a database. It never targets `inventory_dev`. |
 | `server`: `npm run db:check` / `npm run db:check:test` | Checks tables, columns, indexes and foreign keys, and which migrations are applied | Read-only (`inventory_dev` / `inventory_test`). |
 | `server`: `npm run admin:create` | Creates the administrator | **WRITES** one row to `inventory_dev` after a typed confirmation. |
 | `client`: `npm test` | Component and API tests with a fake `fetch` | None, and no server is needed. |
@@ -524,17 +513,17 @@ record test results; run the commands above.
   details deliberately record only that a field changed.
 - **Test coverage.** The integration tests need a migrated `inventory_test` database and are run by hand: there is no CI
   workflow and no end-to-end browser test. Two paths are covered by unit tests only, because they cannot be triggered
-  reliably against a real database: the `503` "busy" answer (it needs MySQL's 50-second lock-wait timeout) and an order that
+  reliably against a real database: the `503` "busy" answer (it needs PostgreSQL's 50-second lock-wait timeout) and an order that
   was saved but could not be read back.
 - **Dashboard** figures come from several list requests rather than one summary endpoint.
 - **No screenshots, demo or license file yet.**
 
 ## Possible future improvements
 
-- Run the integration tests automatically in CI against a throw-away MySQL service
+- Run the integration tests automatically in CI against a throw-away PostgreSQL service
 - A separate test-only database account, so the database itself (not only the code) keeps tests away from `inventory_dev`
 - "Sign out everywhere", a general API rate limit and a shared rate-limit store
-- `trust proxy` configuration, a health route, graceful shutdown and a deployment guide
+- A health route, graceful shutdown and a deployment guide
 - A summary endpoint for the Dashboard, a date filter for orders and CSV export
 - Roles and multiple administrators, password reset, and a top-level error boundary in the client
 - A continuous-integration workflow for the unit tests and the client build

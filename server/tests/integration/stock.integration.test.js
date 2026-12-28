@@ -1,4 +1,4 @@
-// Stock against the real MySQL TEST database (inventory_test): what confirming and cancelling orders does to stock, the
+// Stock against the real PostgreSQL TEST database (inventory_test): what confirming and cancelling orders does to stock, the
 // stock_adjustments history (movements caused by orders and manual corrections), and the rules around them.
 // This file WRITES to the test database: every test starts from empty tables (resetTestDatabase) and the tables are
 // emptied again afterwards. See tests/helpers/integrationEnv.js for the guards that refuse to run against anything but

@@ -1,4 +1,4 @@
-// Authentication and authorization against the real MySQL TEST database (inventory_test): every protected route
+// Authentication and authorization against the real PostgreSQL TEST database (inventory_test): every protected route
 // refuses a missing or forged session, tokens are checked against the database on every request, the same-origin (CSRF)
 // rule, the login limiter, and what the login and logout responses and cookies contain.
 // This file WRITES to the test database: every test starts from empty tables (resetTestDatabase) and the tables are

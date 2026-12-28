@@ -1,4 +1,4 @@
-// End-to-end auth tests against the real MySQL TEST database (inventory_test).
+// End-to-end auth tests against the real PostgreSQL TEST database (inventory_test).
 // This file WRITES to the database: it empties the tables before and after the run.
 // Safety: NODE_ENV is "test" under Jest, so config comes from server/.env.test, and
 // resetTestDatabase() refuses to run unless the connected database is exactly "inventory_test".
@@ -25,7 +25,7 @@ beforeAll(async () => {
   env.assertDbConfig();
   env.assertAuthConfig();
   expect(env.db.name).toBe('inventory_test');
-  const [[live]] = await getPool().query('SELECT DATABASE() AS db'); // read-only
+  const [[live]] = await getPool().query('SELECT current_database() AS db'); // read-only
   expect(live.db).toBe('inventory_test');
 
   await resetTestDatabase(); // repeats the same checks, then clears the tables
@@ -42,7 +42,7 @@ afterAll(async () => {
 });
 
 test('connects to the test database only', async () => {
-  const [[row]] = await getPool().query('SELECT DATABASE() AS db');
+  const [[row]] = await getPool().query('SELECT current_database() AS db');
   expect(row.db).toBe('inventory_test');
 });
 

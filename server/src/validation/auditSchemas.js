@@ -1,7 +1,7 @@
 const { z } = require('zod');
 
-// Every kind of event that may be written to audit_log. This list must match the event_type ENUM in
-// database/schema.sql and migration 003 (a unit test compares them). Orders and manual stock corrections are NOT here:
+// Every kind of event that may be written to audit_log. This list must match the event_type list in
+// database/schema.sql (a unit test compares them). Orders and manual stock corrections are NOT here:
 // order_status_history and stock_adjustments already record them.
 const EVENT_TYPES = [
   'PRODUCT_CREATED',

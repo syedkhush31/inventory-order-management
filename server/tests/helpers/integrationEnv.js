@@ -1,9 +1,9 @@
-// Shared set-up for the integration tests. Everything in tests/helpers/ that touches MySQL goes through this file.
+// Shared set-up for the integration tests. Everything in tests/helpers/ that touches PostgreSQL goes through this file.
 //
 // SAFETY, in layers (any failure throws before a single statement runs):
 //   1. NODE_ENV must be "test", so config comes from server/.env.test and never from server/.env.
 //   2. The configured DB_NAME must be exactly "inventory_test" (env.assertDbConfig + the explicit comparison below).
-//   3. The server itself must report that the live connection is on "inventory_test" (SELECT DATABASE()).
+//   3. The server itself must report that the live connection is on "inventory_test" (SELECT current_database()).
 //   4. query() only accepts SELECT, INSERT and UPDATE statements for fixtures and assertions. DELETE is never sent from
 //      here: emptying the tables is done only by resetTestDatabase() in resetDb.js, which has its own guards.
 //   5. Statements that change structure (DROP, ALTER, TRUNCATE, CREATE, GRANT, ...) are refused outright.
@@ -31,7 +31,7 @@ async function assertTestDatabase() {
   if (env.db.name !== env.TEST_DATABASE_NAME) {
     throw new Error(`Refusing to run: configured DB_NAME is not exactly "${env.TEST_DATABASE_NAME}".`);
   }
-  const [[row]] = await getPool().query('SELECT DATABASE() AS db'); // read-only
+  const [[row]] = await getPool().query('SELECT current_database() AS db'); // read-only
   if (row.db !== env.TEST_DATABASE_NAME) {
     throw new Error(`Refusing to run: connected database is not exactly "${env.TEST_DATABASE_NAME}".`);
   }
@@ -42,7 +42,7 @@ const ALLOWED_STATEMENT = /^\s*(SELECT|INSERT|UPDATE)\b/i;
 const FORBIDDEN_WORDS = /\b(DROP|ALTER|TRUNCATE|DELETE|CREATE|GRANT|REVOKE|RENAME)\b/i;
 // A statement must not name a database. The connection already points at inventory_test, so every table is written
 // unqualified. These rules refuse a dotted name such as inventory_dev.products (or a.b), any inventory_* name, and the
-// MySQL system schemas. (Values travel as ? parameters, so they never appear in the statement text.)
+// PostgreSQL system schemas. (Values travel as ? parameters, so they never appear in the statement text.)
 const DOTTED_NAME = /[A-Za-z_`]\.[A-Za-z_`]/;
 const OTHER_DATABASES = /\b(inventory_\w+|information_schema|mysql|performance_schema|sys)\b/i;
 

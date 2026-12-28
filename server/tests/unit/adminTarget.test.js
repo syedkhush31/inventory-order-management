@@ -1,4 +1,4 @@
-// Guard logic for admin creation. Pure functions: no MySQL, no .env files are involved.
+// Guard logic for admin creation. Pure functions: no PostgreSQL, no .env files are involved.
 const {
   assertDevelopmentMode,
   assertConfiguredTarget,
@@ -37,7 +37,7 @@ describe('assertConfiguredTarget', () => {
   });
 });
 
-describe('assertLiveTarget (result of SELECT DATABASE())', () => {
+describe('assertLiveTarget (result of SELECT current_database())', () => {
   test('accepts exactly inventory_dev', () => {
     expect(() => assertLiveTarget('inventory_dev')).not.toThrow();
   });

@@ -1,5 +1,5 @@
 // SQL text and values built by the stock functions, using a fake transaction connection.
-// This proves how the queries are assembled. It does NOT prove they run on a real MySQL server.
+// This proves how the queries are assembled. It does NOT prove they run on a real PostgreSQL server.
 const mockPoolQuery = jest.fn();
 jest.mock('../../src/config/db', () => ({ getPool: () => ({ query: mockPoolQuery }) }));
 

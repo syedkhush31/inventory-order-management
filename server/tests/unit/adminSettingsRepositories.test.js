@@ -1,6 +1,6 @@
 // The SQL text and values built by adminRepository and settingsRepository, using fake pools and connections.
 // This proves how the statements are assembled (placeholders, whitelisted columns, one atomic password statement,
-// no hash in the profile). It does NOT prove they run on a real MySQL server.
+// no hash in the profile). It does NOT prove they run on a real PostgreSQL server.
 const fs = require('fs');
 const path = require('path');
 
@@ -136,7 +136,7 @@ describe('settingsRepository', () => {
     expect(mockQuery).not.toHaveBeenCalled();
   });
 
-  test('the only writes are two INSERT ... ON DUPLICATE KEY UPDATE statements: there is no separate insert or update function', () => {
+  test('the only writes are two INSERT ... ON CONFLICT DO UPDATE statements: there is no separate insert or update function', () => {
     expect(Object.keys(settingsRepository).sort()).toEqual(['ensureRow', 'getValue', 'getValueForUpdate', 'upsert']);
   });
 
@@ -146,7 +146,7 @@ describe('settingsRepository', () => {
     expect(c.query).toHaveBeenCalledTimes(1);
     const [sql, values] = c.query.mock.calls[0];
     expect(squash(sql)).toBe(
-      'INSERT INTO app_settings (setting_key, setting_value, updated_by_admin_id) VALUES (?, ?, NULL) ON DUPLICATE KEY UPDATE setting_value = setting_value'
+      'INSERT INTO app_settings (setting_key, setting_value, updated_by_admin_id) VALUES (?, ?, NULL) ON CONFLICT (setting_key) DO UPDATE SET setting_value = app_settings.setting_value'
     );
     expect(values).toEqual(['low_stock_threshold', '5']);
     expect(placeholders(sql)).toBe(values.length);
@@ -159,7 +159,7 @@ describe('settingsRepository', () => {
     expect(c.query).toHaveBeenCalledTimes(1);
     const [sql, values] = c.query.mock.calls[0];
     expect(squash(sql)).toBe(
-      'INSERT INTO app_settings (setting_key, setting_value, updated_by_admin_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE setting_value = ?, updated_by_admin_id = ?'
+      'INSERT INTO app_settings (setting_key, setting_value, updated_by_admin_id) VALUES (?, ?, ?) ON CONFLICT (setting_key) DO UPDATE SET setting_value = ?, updated_by_admin_id = ?'
     );
     expect(values).toEqual(['low_stock_threshold', '8', 7, '8', 7]);
     expect(placeholders(sql)).toBe(values.length);
@@ -191,28 +191,28 @@ describe('settingsRepository', () => {
   });
 });
 
-describe('the settings SQL fits the table that migration 003 created', () => {
+describe('the settings SQL fits its table in schema.sql', () => {
   const databaseDir = path.join(__dirname, '..', '..', 'database');
   const tableIn = (file) => {
     const sql = fs.readFileSync(path.join(databaseDir, file), 'utf8');
-    return /CREATE TABLE app_settings \([\s\S]*?\) ENGINE=InnoDB/.exec(sql)[0];
+    return /CREATE TABLE app_settings \([\s\S]*?\n\);/.exec(sql)[0];
   };
 
-  test.each(['migrations/003_add_audit_log_and_settings.sql', 'schema.sql'])('%s: the columns the statements use exist, and setting_key is the primary key', (file) => {
+  test.each(['schema.sql'])('%s: the columns the statements use exist, and setting_key is the primary key', (file) => {
     const table = tableIn(file);
-    // ON DUPLICATE KEY UPDATE only works on a PRIMARY or UNIQUE key: setting_key is the primary key.
+    // ON CONFLICT (setting_key) only works on a PRIMARY or UNIQUE key: setting_key is the primary key.
     expect(table).toMatch(/PRIMARY KEY \(setting_key\)/);
     expect(table).toMatch(/setting_key\s+VARCHAR\(64\)\s+NOT NULL/);
     expect(table).toMatch(/setting_value\s+VARCHAR\(255\)\s+NOT NULL/);
     // ensureRow inserts NULL for the administrator, so the column must allow NULL.
-    expect(table).toMatch(/updated_by_admin_id\s+BIGINT UNSIGNED NULL/);
-    expect(table).toMatch(/updated_at\s+TIMESTAMP\s+NOT NULL DEFAULT CURRENT_TIMESTAMP/);
+    expect(table).toMatch(/updated_by_admin_id\s+BIGINT NULL/);
+    expect(table).toMatch(/updated_at\s+TIMESTAMPTZ\(3\)\s+NOT NULL DEFAULT statement_timestamp/);
   });
 
   test('every column named in the repository SQL is a column of that table', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'repositories', 'settingsRepository.js'), 'utf8');
     const used = new Set(source.match(/\b(setting_key|setting_value|updated_by_admin_id|updated_at)\b/g));
-    const table = tableIn('migrations/003_add_audit_log_and_settings.sql');
+    const table = tableIn('schema.sql');
     for (const column of used) expect(table).toContain(column);
     expect([...used].sort()).toEqual(['setting_key', 'setting_value', 'updated_by_admin_id']);
   });

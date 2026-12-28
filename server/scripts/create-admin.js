@@ -77,7 +77,7 @@ async function main() {
   target.assertConfiguredTarget({ nodeEnv: env.nodeEnv, envFile: env.envFile, dbName: env.db.name });
 
   // Read-only check of the database the server reports, before any prompt or write.
-  const [[live]] = await getPool().query('SELECT DATABASE() AS db');
+  const [[live]] = await getPool().query('SELECT current_database() AS db');
   target.assertLiveTarget(live.db);
 
   console.log(`Target database: ${target.DEV_DATABASE_NAME} (development configuration)`);

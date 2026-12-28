@@ -1,4 +1,4 @@
-// The Activity feed against the real MySQL TEST database (inventory_test): the UNION of order history, manual stock
+// The Activity feed against the real PostgreSQL TEST database (inventory_test): the UNION of order history, manual stock
 // corrections and the audit log, with its filters, search, date range and paging.
 // This file WRITES to the test database: every test starts from empty tables (resetTestDatabase) and the tables are
 // emptied again afterwards. See tests/helpers/integrationEnv.js for the guards that refuse to run against anything but

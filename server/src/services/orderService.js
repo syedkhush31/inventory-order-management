@@ -217,7 +217,7 @@ class OrderStockLimitError extends Error {
   }
 }
 
-// MySQL gave up waiting for a row lock held by another transaction, or chose this transaction as the loser of a
+// PostgreSQL gave up waiting for a row lock held by another transaction, or chose this transaction as the loser of a
 // deadlock. In both cases the transaction has been rolled back and nothing was saved, so trying again later is safe.
 // Only these two codes mean that: every other database error stays a generic failure.
 const BUSY_ERROR_CODES = new Set(['ER_LOCK_WAIT_TIMEOUT', 'ER_LOCK_DEADLOCK']);

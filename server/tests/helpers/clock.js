@@ -1,5 +1,5 @@
 // Gives rows exact timestamps, so ordering, paging and date-range tests do not depend on real time passing.
-// MySQL TIMESTAMP columns here have one-second resolution: rows created in the same second would otherwise tie.
+// PostgreSQL TIMESTAMP columns here have one-second resolution: rows created in the same second would otherwise tie.
 //
 // Only UPDATEs, only on the verified test database, only on the columns listed below. The session time zone of the
 // app's connections is UTC, so a JavaScript Date is stored as exactly that instant.

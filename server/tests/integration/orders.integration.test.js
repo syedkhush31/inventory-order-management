@@ -1,4 +1,4 @@
-// Orders against the real MySQL TEST database (inventory_test): creating, reading, searching, filtering, sorting,
+// Orders against the real PostgreSQL TEST database (inventory_test): creating, reading, searching, filtering, sorting,
 // paging and moving orders through their statuses. This file WRITES to the test database: every test starts from empty
 // tables (resetTestDatabase) and the tables are emptied again afterwards. See tests/helpers/integrationEnv.js for the
 // safety guards that refuse to run against anything but inventory_test.
@@ -49,7 +49,7 @@ describe('ORD-1 / ORD-2: creating an order', () => {
       { id: expect.any(Number), fromStatus: null, toStatus: 'PENDING', changedByAdminId: ctx.admin.id, changedAt: expect.any(String) },
     ]);
 
-    // What MySQL really holds.
+    // What PostgreSQL really holds.
     expect(await db.orderRow(order.id)).toEqual({
       id: order.id,
       customerId: cat.customer.id,
@@ -360,7 +360,7 @@ describe('ORD-14: sorting', () => {
     expect(await order('createdAt', 'desc')).toEqual([o2, o1, o3]);
     expect(await order('updatedAt', 'asc')).toEqual([o3, o1, o2]);
     expect(await order('updatedAt', 'desc')).toEqual([o2, o1, o3]);
-    // MySQL sorts an ENUM by its position (PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED), not alphabetically.
+    // PostgreSQL sorts an ENUM by its position (PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED), not alphabetically.
     expect(await order('status', 'asc')).toEqual([o2, o1, o3]);
     expect(await order('status', 'desc')).toEqual([o3, o1, o2]);
 

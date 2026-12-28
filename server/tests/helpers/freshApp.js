@@ -24,7 +24,7 @@ async function freshApp() {
   });
 
   try {
-    const [[row]] = await isolatedDb.getPool().query('SELECT DATABASE() AS db'); // read-only
+    const [[row]] = await isolatedDb.getPool().query('SELECT current_database() AS db'); // read-only
     if (row.db !== env.TEST_DATABASE_NAME) {
       throw new Error(`Refusing to continue: the isolated app is connected to a database that is not exactly "${env.TEST_DATABASE_NAME}".`);
     }

@@ -1,6 +1,6 @@
 // Checks the SQL text and values the repository builds, using a fake pool.
-// This proves how the query is assembled. It does NOT prove it runs on a real MySQL server.
-const mysql = require('mysql2');
+// This proves how the query is assembled. It does NOT prove it runs on a real PostgreSQL server.
+const { toPostgres } = require('../../src/config/postgres');
 
 const mockQuery = jest.fn();
 jest.mock('../../src/config/db', () => ({ getPool: () => ({ query: mockQuery }) }));
@@ -60,10 +60,11 @@ describe('list()', () => {
     expect(valuesOf(pageCall)).toEqual([pattern, pattern, 25, 0]);
   });
 
-  test('the final SQL after mysql2 formatting escapes the quote in the search text', async () => {
+  test('the search text is sent separately from the final SQL, which only holds numbered placeholders', async () => {
     await list({ ...base, q: "a'b" });
-    const finalSql = mysql.format(mockQuery.mock.calls[countCall][0], valuesOf(countCall));
-    expect(finalSql).toContain("LIKE '%a\\'b%' ESCAPE '!'");
+    const { text, values } = toPostgres(mockQuery.mock.calls[countCall][0], valuesOf(countCall));
+    expect(text).toContain("LIKE $1 ESCAPE '!'");
+    expect(values[0]).toBe("%a'b%");
   });
 
   test('LIKE wildcards typed by the user are escaped so they match literally', async () => {
@@ -121,12 +122,13 @@ describe('create()', () => {
     expect(mockQuery.mock.calls[0][0]).not.toMatch(/is_active|created_at|updated_at/);
   });
 
-  test('the price reaches the formatted SQL as an exact quoted string, not a float', async () => {
+  test('the price reaches the database as an exact string, not a float', async () => {
     mockQuery.mockReset();
     mockQuery.mockResolvedValueOnce([{ insertId: 1 }]);
     await create({ sku: 'A', name: 'n', price: '0.10', stockQuantity: 0 });
-    const finalSql = mysql.format(mockQuery.mock.calls[0][0], mockQuery.mock.calls[0][1]);
-    expect(finalSql).toContain("VALUES ('A', 'n', '0.10', 0)");
+    const { text, values } = toPostgres(mockQuery.mock.calls[0][0], mockQuery.mock.calls[0][1]);
+    expect(text).toContain('VALUES ($1, $2, $3, $4) RETURNING *');
+    expect(values).toEqual(['A', 'n', '0.10', 0]);
   });
 
   test('database errors, such as a duplicate key, pass through to the caller unchanged', async () => {

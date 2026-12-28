@@ -1,6 +1,6 @@
 // GET /api/products/:id/stock-adjustments with the repositories mocked: no database is touched.
 // These tests prove routing, validation, auth, paging arithmetic and error mapping. They do NOT prove that
-// MySQL accepts the SELECT; the SQL text is only checked against a fake pool further down.
+// PostgreSQL accepts the SELECT; the SQL text is only checked against a fake pool further down.
 const crypto = require('crypto');
 
 process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
